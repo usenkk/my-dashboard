@@ -1,0 +1,41 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+      
+    - name: Build Docker image
+      run: |
+        docker build -t my-dashboard:latest .
+        
+    - name: Test Docker image
+      run: |
+        docker run --rm my-dashboard:latest echo "Build successful!"
+        
+  deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Deploy to server
+      run: |
+        echo "Здесь будут команды для деплоя на сервер"
+        # Например, используя SSH:
+        # ssh user@server "cd /path/to/app && docker-compose pull && docker-compose up -d"
